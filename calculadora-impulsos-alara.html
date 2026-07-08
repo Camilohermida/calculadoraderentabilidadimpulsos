@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculador Punto de Equilibrio Impulsos · Alara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #F6F4EF;
+    --panel: #FFFFFF;
+    --ink: #24291F;
+    --ink-soft: #656B5C;
+    --line: #E3E0D6;
+    --green: #2F5D3A;
+    --green-soft: #E7EFE6;
+    --amber: #C98A2E;
+    --amber-soft: #FBF1E1;
+    --red: #B4453F;
+    --red-soft: #F8E9E7;
+    --blue: #2F5266;
+    --blue-soft: #E8EEF1;
+    --mono: 'Space Grotesk', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 16px 60px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap{ max-width: 640px; margin: 0 auto; }
+
+  h1{
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+  .page-title{
+    font-family: var(--mono);
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .subtitle{
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin: 0 0 28px;
+    line-height: 1.5;
+  }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2{
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin: 0 0 18px;
+  }
+
+  .field{ margin-bottom: 16px; }
+  .field:last-child{ margin-bottom: 0; }
+  label{
+    display:block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .hint{
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  input[type=text], input[type=number], input[type=date], textarea{
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 15px;
+    padding: 11px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: #FCFBF8;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s ease;
+  }
+  textarea{ resize: vertical; line-height: 1.5; }
+  input:focus, textarea:focus{
+    border-color: var(--green);
+  }
+  .input-suffix{ position: relative; }
+  .input-suffix span{
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .row2{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 480px){ .row2{ grid-template-columns: 1fr; } }
+
+  .section-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin: 4px 0 12px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--line);
+  }
+  .field:first-child .section-label{ border-top: none; padding-top: 0; }
+
+  button{
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: opacity .15s ease, transform .1s ease;
+  }
+  button:active{ transform: scale(0.98); }
+  .btn-primary{ background: var(--ink); color: #fff; width: 100%; }
+  .btn-primary:hover{ opacity: 0.88; }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1.5px solid var(--line);
+    font-size: 13px;
+    padding: 9px 14px;
+  }
+  .btn-ghost:hover{ border-color: var(--ink-soft); color: var(--ink); }
+  .btn-outline-green{
+    background: var(--green-soft); color: var(--green); border: 1.5px solid var(--green-soft);
+    font-size: 13px; padding: 9px 14px;
+  }
+  .btn-outline-green:hover{ border-color: var(--green); }
+  .btn-outline-blue{
+    background: var(--blue-soft); color: var(--blue); border: 1.5px solid var(--blue-soft);
+    font-size: 13px; padding: 9px 14px;
+  }
+  .btn-outline-blue:hover{ border-color: var(--blue); }
+
+  /* Result */
+  .result{ display:none; }
+  .result.show{ display:block; }
+  .result-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  @media (max-width: 480px){ .result-grid{ grid-template-columns: 1fr; } }
+  .result-figure{
+    text-align:center;
+    padding: 20px 14px 22px;
+    background: var(--green-soft);
+    border-radius: 10px;
+  }
+  .result-figure.units{ background: var(--blue-soft); }
+  .result-label{
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .result-figure.units .result-label{ color: var(--blue); }
+  .result-number{
+    font-family: var(--mono);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .result-formula{
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    text-align: center;
+  }
+  .organic-note{
+    background: var(--amber-soft);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+  .organic-note b{ color: var(--amber); }
+
+  /* Break-even bar */
+  .bar-wrap{ margin-top: 20px; }
+  .bar-labels{
+    display:flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .bar-track{
+    position: relative;
+    height: 28px;
+    background: var(--red-soft);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .bar-fill{
+    position:absolute;
+    left:0; top:0; bottom:0;
+    background: var(--amber);
+    width: 0%;
+    transition: width .4s ease, background .3s ease;
+  }
+  .bar-fill.paga{ background: var(--green); }
+
+  .status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+    width: 100%;
+    justify-content: center;
+  }
+  .status-badge.paga{ background: var(--green-soft); color: var(--green); }
+  .status-badge.no-paga{ background: var(--red-soft); color: var(--red); }
+  .status-detail{
+    text-align:center;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  .divider{
+    border:none;
+    border-top: 1px solid var(--line);
+    margin: 20px 0;
+  }
+
+  .actions{
+    display:flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .actions button{ flex: 1; min-width: 140px; }
+
+  /* Copy box */
+  .copy-box{ display:none; margin-top: 16px; }
+  .copy-box.show{ display:block; }
+  .copy-box textarea{ min-height: 130px; font-size: 14px; }
+  .copy-actions{ display:flex; gap: 10px; margin-top: 10px; }
+  .copy-actions button{ flex:1; }
+  .copied-toast{
+    font-size: 12px; color: var(--green); font-weight: 600; margin-top: 8px; display:none;
+  }
+
+  /* History */
+  .history-item{
+    display:grid;
+    grid-template-columns: 1fr auto auto;
+    align-items:center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .history-item:last-child{ border-bottom:none; }
+  .history-client{ font-weight: 600; }
+  .history-meta{ color: var(--ink-soft); font-size: 12px; margin-top:2px; }
+  .history-status{
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .history-status.paga{ background: var(--green-soft); color: var(--green); }
+  .history-status.no-paga{ background: var(--red-soft); color: var(--red); }
+  .history-status.pendiente{ background: var(--amber-soft); color: var(--amber); }
+  .history-empty{
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-align:center;
+    padding: 10px 0;
+  }
+  .del-btn{
+    background:none; border:none; color: var(--ink-soft);
+    font-size: 16px; cursor:pointer; padding: 4px 6px; line-height: 1;
+  }
+  .del-btn:hover{ color: var(--red); }
+
+  .footnote{
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align:center;
+    margin-top: 24px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Alara · Trade Marketing</h1>
+  <div class="page-title">Calculador punto de equilibrio impulsos</div>
+  <p class="subtitle">Ingresa el margen que manejas con el cliente, el costo del impulso y la venta orgánica del punto. La calculadora te dice cuánto debes vender <b>adicional</b> (en pesos y en unidades) para que el impulso se pague solo, sin inflar la meta con ventas que ya iban a pasar de todas formas.</p>
+
+  <div class="card">
+    <h2>Datos del impulso</h2>
+
+    <div class="field">
+      <label for="cliente">Cliente (punto de venta / cadena)</label>
+      <input type="text" id="cliente" list="clientes-list" placeholder="Ej: Olímpica, Fithub, Éxito...">
+      <datalist id="clientes-list"></datalist>
+      <div class="hint" id="autofill-hint" style="display:none;"></div>
+    </div>
+
+    <div class="field">
+      <label for="impulsador">Empresa o persona que va a impulsar</label>
+      <input type="text" id="impulsador" placeholder="Ej: Agencia XYZ / Nombre de la impulsadora">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="margen">Margen bruto con el cliente</label>
+        <div class="input-suffix">
+          <input type="number" id="margen" placeholder="35" min="0" max="100" step="0.1">
+          <span>%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="costo">Costo del impulso</label>
+        <div class="input-suffix">
+          <input type="number" id="costo" placeholder="500000" min="0" step="1000">
+          <span>COP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="precio-unitario">Precio de venta unitario promedio</label>
+        <div class="input-suffix">
+          <input type="number" id="precio-unitario" placeholder="8000" min="0" step="100">
+          <span>COP</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fecha-inicio">Fecha del impulso</label>
+        <input type="date" id="fecha-inicio">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="venta-organica">Venta orgánica del punto (sin impulso)</label>
+      <div class="input-suffix">
+        <input type="number" id="venta-organica" placeholder="0" min="0" step="1000">
+        <span>COP</span>
+      </div>
+      <div class="hint">Lo que ese punto vende normalmente, sin impulso, en el mismo periodo. La meta del impulso se calcula sobre la venta <b>adicional</b> a esto — así no le cobras al impulso ventas que ya iban a suceder solas. Déjalo en 0 si no aplica o no lo conoces.</div>
+    </div>
+
+    <button class="btn-primary" onclick="calcular()" style="margin-top: 6px;">Calcular punto de equilibrio</button>
+  </div>
+
+  <div class="card result" id="result-card">
+    <h2>Resultado</h2>
+    <div class="result-grid">
+      <div class="result-figure">
+        <div class="result-label">Venta adicional necesaria</div>
+        <div class="result-number" id="venta-necesaria">$0</div>
+      </div>
+      <div class="result-figure units">
+        <div class="result-label">Unidades adicionales necesarias</div>
+        <div class="result-number" id="unidades-necesarias">—</div>
+      </div>
+    </div>
+    <div class="result-formula" id="formula-text"></div>
+
+    <div class="organic-note" id="organic-note" style="display:none;"></div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label for="venta-esperada" id="venta-esperada-label">¿Cuánto esperas vender EN TOTAL en el punto durante el impulso? (opcional)</label>
+      <div class="input-suffix">
+        <input type="number" id="venta-esperada" placeholder="Venta proyectada o real (total del punto)" min="0" step="1000" oninput="evaluarEsperada()">
+        <span>COP</span>
+      </div>
+    </div>
+
+    <div class="bar-wrap" id="bar-section" style="display:none;">
+      <div class="bar-labels">
+        <span>$0</span>
+        <span>Punto de equilibrio (adicional)</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bar-fill"></div>
+      </div>
+      <div class="status-badge" id="status-badge"></div>
+      <div class="status-detail" id="status-detail"></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="actions">
+      <button class="btn-ghost" onclick="guardarCliente()">Guardar margen del cliente</button>
+      <button class="btn-ghost" onclick="guardarEvaluacion()">Guardar en historial</button>
+    </div>
+    <div class="actions">
+      <button class="btn-outline-green" onclick="toggleCopyBox()">✉️ Copy para el impulsador</button>
+      <button class="btn-outline-blue" onclick="generarAcuerdoPDF()">📄 Generar acuerdo en PDF</button>
+    </div>
+
+    <div class="copy-box" id="copy-box">
+      <label for="copy-text">Mensaje (edítalo antes de enviarlo si quieres)</label>
+      <textarea id="copy-text"></textarea>
+      <div class="copy-actions">
+        <button class="btn-outline-green" onclick="copiarMensaje()">Copiar mensaje</button>
+      </div>
+      <div class="copied-toast" id="copied-toast">✓ Copiado al portapapeles</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Historial de impulsos evaluados</h2>
+    <div id="history-list">
+      <div class="history-empty">Aún no has guardado evaluaciones.</div>
+    </div>
+  </div>
+
+  <p class="footnote">Fórmula: Venta adicional necesaria = Costo del impulso ÷ Margen bruto (%). Unidades adicionales necesarias = Venta adicional necesaria ÷ Precio unitario. La venta orgánica no cuenta como resultado del impulso. Los datos de clientes e historial se comparten con el equipo que use este enlace.</p>
+
+</div>
+
+<script>
+const fmt = new Intl.NumberFormat('es-CO', { style:'currency', currency:'COP', maximumFractionDigits:0 });
+const fmtNum = new Intl.NumberFormat('es-CO', { maximumFractionDigits:0 });
+
+let currentCalc = null;
+
+function parseNum(v){
+  const n = parseFloat(v);
+  return isNaN(n) ? 0 : n;
+}
+
+async function loadClients(){
+  try{
+    const res = await window.storage.get('clientes-margenes', true);
+    return res && res.value ? JSON.parse(res.value) : {};
+  }catch(e){ return {}; }
+}
+
+async function refreshClientList(){
+  const clients = await loadClients();
+  const list = document.getElementById('clientes-list');
+  list.innerHTML = '';
+  Object.keys(clients).forEach(name=>{
+    const opt = document.createElement('option');
+    opt.value = name;
+    list.appendChild(opt);
+  });
+}
+
+document.getElementById('cliente').addEventListener('input', async (e)=>{
+  const clients = await loadClients();
+  const match = clients[e.target.value.trim()];
+  const hint = document.getElementById('autofill-hint');
+  if(match){
+    document.getElementById('margen').value = match.margen;
+    hint.style.display = 'block';
+    hint.textContent = `Margen guardado para ${e.target.value.trim()}: ${match.margen}%`;
+  } else {
+    hint.style.display = 'none';
+  }
+});
+
+function formatDateEs(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('es-CO', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+function calcular(){
+  const cliente = document.getElementById('cliente').value.trim() || 'Sin nombre';
+  const impulsador = document.getElementById('impulsador').value.trim() || 'Por definir';
+  const margen = parseNum(document.getElementById('margen').value);
+  const costo = parseNum(document.getElementById('costo').value);
+  const precioUnitario = parseNum(document.getElementById('precio-unitario').value);
+  const fechaInicio = document.getElementById('fecha-inicio').value;
+  const ventaOrganica = parseNum(document.getElementById('venta-organica').value);
+
+  if(margen <= 0 || costo <= 0){
+    alert('Ingresa un margen bruto y un costo de impulso mayores a cero.');
+    return;
+  }
+
+  // Venta ADICIONAL necesaria para que el impulso se pague (no incluye la venta orgánica)
+  const ventaNecesaria = costo / (margen/100);
+  const unidadesNecesarias = precioUnitario > 0 ? Math.ceil(ventaNecesaria / precioUnitario) : null;
+
+  const ventaTotalObjetivo = ventaOrganica + ventaNecesaria;
+  const unidadesOrganicas = (precioUnitario > 0 && ventaOrganica > 0) ? Math.round(ventaOrganica / precioUnitario) : null;
+  const unidadesTotalObjetivo = unidadesNecesarias !== null ? (unidadesNecesarias + (unidadesOrganicas || 0)) : null;
+
+  currentCalc = {
+    cliente, impulsador, margen, costo, precioUnitario, fechaInicio, ventaOrganica,
+    ventaNecesaria, unidadesNecesarias, ventaTotalObjetivo, unidadesTotalObjetivo,
+    ventaEsperada: null, resultado: 'pendiente'
+  };
+
+  document.getElementById('venta-necesaria').textContent = fmt.format(ventaNecesaria);
+  document.getElementById('unidades-necesarias').textContent = unidadesNecesarias
+    ? `${fmtNum.format(unidadesNecesarias)} und`
+    : '—';
+
+  let formula = `${fmt.format(costo)} ÷ ${margen}% = ${fmt.format(ventaNecesaria)}`;
+  if(unidadesNecesarias){
+    formula += ` · ÷ ${fmt.format(precioUnitario)} = ${fmtNum.format(unidadesNecesarias)} und`;
+  } else {
+    formula += ` · agrega el precio unitario para ver las unidades`;
+  }
+  document.getElementById('formula-text').textContent = formula;
+
+  const note = document.getElementById('organic-note');
+  if(ventaOrganica > 0){
+    note.style.display = 'block';
+    note.innerHTML = `Ese punto ya vende <b>${fmt.format(ventaOrganica)}</b> sin impulso${unidadesOrganicas ? ` (~${fmtNum.format(unidadesOrganicas)} und)` : ''}. Sumando la venta adicional necesaria, la <b>venta total objetivo en el punto</b> durante el impulso es <b>${fmt.format(ventaTotalObjetivo)}</b>${unidadesTotalObjetivo ? ` (~${fmtNum.format(unidadesTotalObjetivo)} und)` : ''}.`;
+  } else {
+    note.style.display = 'none';
+  }
+
+  document.getElementById('venta-esperada-label').textContent = ventaOrganica > 0
+    ? '¿Cuánto esperas vender EN TOTAL en el punto durante el impulso? (incluye la venta orgánica)'
+    : '¿Cuánto esperas vender con este impulso? (opcional)';
+
+  document.getElementById('result-card').classList.add('show');
+  document.getElementById('bar-section').style.display = 'none';
+  document.getElementById('copy-box').classList.remove('show');
+  document.getElementById('venta-esperada').value = '';
+
+  document.getElementById('result-card').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function evaluarEsperada(){
+  if(!currentCalc) return;
+  const ventaEsperadaTotal = parseNum(document.getElementById('venta-esperada').value);
+  const barSection = document.getElementById('bar-section');
+
+  if(ventaEsperadaTotal <= 0){
+    barSection.style.display = 'none';
+    currentCalc.ventaEsperada = null;
+    currentCalc.resultado = 'pendiente';
+    return;
+  }
+
+  // La venta que realmente cuenta para pagar el impulso es la ADICIONAL sobre lo orgánico
+  const ventaAdicionalGenerada = Math.max(ventaEsperadaTotal - currentCalc.ventaOrganica, 0);
+
+  barSection.style.display = 'block';
+  const pct = Math.min((ventaAdicionalGenerada / currentCalc.ventaNecesaria) * 100, 130);
+  const fill = document.getElementById('bar-fill');
+  const paga = ventaAdicionalGenerada >= currentCalc.ventaNecesaria;
+
+  fill.style.width = Math.min(pct, 100) + '%';
+  fill.classList.toggle('paga', paga);
+
+  const utilidadGenerada = ventaAdicionalGenerada * (currentCalc.margen/100);
+  const diferencia = utilidadGenerada - currentCalc.costo;
+
+  const badge = document.getElementById('status-badge');
+  const detail = document.getElementById('status-detail');
+
+  badge.classList.remove('paga','no-paga');
+  badge.classList.add(paga ? 'paga' : 'no-paga');
+  badge.textContent = paga ? '✓ El impulso se paga' : '✕ El impulso no se paga';
+
+  const adicionalTxt = currentCalc.ventaOrganica > 0
+    ? ` (de esos, ${fmt.format(ventaAdicionalGenerada)} son venta adicional real al impulso, descontando la venta orgánica).`
+    : '';
+
+  if(paga){
+    detail.textContent = `Utilidad neta del impulso: ${fmt.format(diferencia)}${adicionalTxt}`;
+  } else {
+    const faltante = currentCalc.ventaNecesaria - ventaAdicionalGenerada;
+    detail.textContent = `Faltan ${fmt.format(faltante)} en venta adicional para llegar al punto de equilibrio.${adicionalTxt}`;
+  }
+
+  currentCalc.ventaEsperada = ventaEsperadaTotal;
+  currentCalc.ventaAdicionalGenerada = ventaAdicionalGenerada;
+  currentCalc.resultado = paga ? 'paga' : 'no-paga';
+}
+
+async function guardarCliente(){
+  if(!currentCalc){ alert('Primero calcula el punto de equilibrio.'); return; }
+  const clients = await loadClients();
+  clients[currentCalc.cliente] = { margen: currentCalc.margen };
+  try{
+    await window.storage.set('clientes-margenes', JSON.stringify(clients), true);
+    await refreshClientList();
+    alert(`Margen de ${currentCalc.margen}% guardado para "${currentCalc.cliente}".`);
+  }catch(e){
+    alert('No se pudo guardar el margen del cliente. Intenta de nuevo.');
+  }
+}
+
+async function loadHistory(){
+  try{
+    const res = await window.storage.get('historial-impulsos', true);
+    return res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ return []; }
+}
+
+async function guardarEvaluacion(){
+  if(!currentCalc){ alert('Primero calcula el punto de equilibrio.'); return; }
+  const history = await loadHistory();
+  history.unshift({
+    ...currentCalc,
+    fecha: new Date().toISOString(),
+    id: Date.now().toString()
+  });
+  try{
+    await window.storage.set('historial-impulsos', JSON.stringify(history), true);
+    await renderHistory();
+    alert('Evaluación guardada en el historial.');
+  }catch(e){
+    alert('No se pudo guardar en el historial. Intenta de nuevo.');
+  }
+}
+
+async function eliminarEvaluacion(id){
+  const history = await loadHistory();
+  const filtered = history.filter(h => h.id !== id);
+  try{
+    await window.storage.set('historial-impulsos', JSON.stringify(filtered), true);
+    await renderHistory();
+  }catch(e){ /* noop */ }
+}
+
+function formatDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-CO', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+async function renderHistory(){
+  const history = await loadHistory();
+  const list = document.getElementById('history-list');
+  if(history.length === 0){
+    list.innerHTML = '<div class="history-empty">Aún no has guardado evaluaciones.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  history.forEach(h=>{
+    const row = document.createElement('div');
+    row.className = 'history-item';
+    const statusLabel = h.resultado === 'paga' ? 'Paga' : (h.resultado === 'no-paga' ? 'No paga' : 'Pendiente');
+    const unidadesTxt = h.unidadesNecesarias ? ` · ${fmtNum.format(h.unidadesNecesarias)} und adic.` : '';
+    const organicaTxt = h.ventaOrganica > 0 ? ` · Orgánica ${fmt.format(h.ventaOrganica)}` : '';
+    row.innerHTML = `
+      <div>
+        <div class="history-client">${h.cliente}${h.impulsador && h.impulsador !== 'Por definir' ? ' · ' + h.impulsador : ''}</div>
+        <div class="history-meta">Margen ${h.margen}% · Costo ${fmt.format(h.costo)} · Adicional necesaria ${fmt.format(h.ventaNecesaria)}${unidadesTxt}${organicaTxt} · ${formatDate(h.fecha)}</div>
+      </div>
+      <div class="history-status ${h.resultado}">${statusLabel}</div>
+      <button class="del-btn" onclick="eliminarEvaluacion('${h.id}')" title="Eliminar">✕</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+/* ---------- Copy para el impulsador ---------- */
+function toggleCopyBox(){
+  if(!currentCalc){ alert('Primero calcula el punto de equilibrio.'); return; }
+  const box = document.getElementById('copy-box');
+  const isShowing = box.classList.contains('show');
+  if(isShowing){
+    box.classList.remove('show');
+    return;
+  }
+  const unidadesTxt = currentCalc.unidadesNecesarias
+    ? `mínimo ${fmtNum.format(currentCalc.unidadesNecesarias)} unidades adicionales (equivalentes a ${fmt.format(currentCalc.ventaNecesaria)})`
+    : `mínimo ${fmt.format(currentCalc.ventaNecesaria)} en ventas adicionales`;
+
+  const fechaTxt = currentCalc.fechaInicio ? ` el día ${formatDateEs(currentCalc.fechaInicio)}` : '';
+
+  const organicaTxt = currentCalc.ventaOrganica > 0
+    ? `\nEste punto ya vende ${fmt.format(currentCalc.ventaOrganica)} sin impulso, así que la meta es SOBRE ESO: lo que buscamos es venta adicional, no reemplazar lo que ya se vendía.\n`
+    : '';
+
+  const mensaje =
+`Hola${currentCalc.impulsador !== 'Por definir' ? ' ' + currentCalc.impulsador : ''}, ¡gracias por apoyarnos con el impulso de Alara!
+
+Para el impulso en ${currentCalc.cliente}${fechaTxt}, la meta para que la inversión se pague es vender ${unidadesTxt}.
+${organicaTxt}
+Inversión del impulso: ${fmt.format(currentCalc.costo)}
+Meta objetivo (adicional): ${fmtNum.format(currentCalc.unidadesNecesarias || 0)} unidades / ${fmt.format(currentCalc.ventaNecesaria)}
+
+Contamos con ustedes para lograrlo. ¡Vamos con toda! 🙌`;
+
+  document.getElementById('copy-text').value = mensaje;
+  box.classList.add('show');
+  document.getElementById('copied-toast').style.display = 'none';
+}
+
+async function copiarMensaje(){
+  const text = document.getElementById('copy-text').value;
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const ta = document.getElementById('copy-text');
+    ta.select();
+    document.execCommand('copy');
+  }
+  const toast = document.getElementById('copied-toast');
+  toast.style.display = 'block';
+  setTimeout(()=>{ toast.style.display = 'none'; }, 2500);
+}
+
+/* ---------- Acuerdo en PDF ---------- */
+function generarAcuerdoPDF(){
+  if(!currentCalc){ alert('Primero calcula el punto de equilibrio.'); return; }
+  if(!window.jspdf){ alert('No se pudo cargar el generador de PDF. Verifica tu conexión e intenta de nuevo.'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const marginX = 56;
+  let y = 60;
+  const pageWidth = doc.internal.pageSize.getWidth() - marginX*2;
+
+  function h(text, size=13){
+    doc.setFont('helvetica','bold'); doc.setFontSize(size); doc.setTextColor(30,35,25);
+    doc.text(text, marginX, y); y += size + 8;
+  }
+  function p(text, size=10.5){
+    doc.setFont('helvetica','normal'); doc.setFontSize(size); doc.setTextColor(60,65,55);
+    const lines = doc.splitTextToSize(text, pageWidth);
+    doc.text(lines, marginX, y);
+    y += lines.length * (size + 4) + 6;
+  }
+  function space(n=10){ y += n; }
+  function rule(){
+    doc.setDrawColor(220,215,200); doc.line(marginX, y, marginX+pageWidth, y); y += 16;
+  }
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(47,93,58);
+  doc.text('ALARA · TRADE MARKETING', marginX, y); y += 22;
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(20,24,18);
+  doc.text('ACUERDO DE IMPULSO COMERCIAL', marginX, y); y += 26;
+
+  const fechaHoy = new Date().toLocaleDateString('es-CO', { day:'2-digit', month:'long', year:'numeric' });
+  p(`Fecha del documento: ${fechaHoy}`);
+  space(4);
+  rule();
+
+  h('1. Partes');
+  p('BLÜM GROUP, en representación de ALARA (NIT 1001370911-6), con sede en Medellín, representada legalmente por Laura Agudelo Gómez, en adelante "ALARA".');
+  p(`${currentCalc.impulsador}, en adelante "EL IMPULSADOR", encargado(a) de ejecutar el impulso comercial descrito en este documento.`);
+  space(2);
+  rule();
+
+  h('2. Objeto del acuerdo');
+  p(`Ejecución de un impulso comercial de los productos Alara en el punto de venta / cliente "${currentCalc.cliente}", con el fin de generar ventas ADICIONALES a la venta orgánica del punto, suficientes para cubrir la inversión realizada por ALARA en dicha actividad.`);
+  rule();
+
+  h('3. Meta comercial');
+  p(`Costo de la inversión del impulso: ${fmt.format(currentCalc.costo)}`);
+  p(`Margen bruto de referencia con el cliente: ${currentCalc.margen}%`);
+  if(currentCalc.ventaOrganica > 0){
+    p(`Venta orgánica de referencia del punto (sin impulso): ${fmt.format(currentCalc.ventaOrganica)}. La meta comercial de este acuerdo se calcula sobre la venta ADICIONAL a esta cifra.`);
+  }
+  p(`Venta adicional necesaria para el punto de equilibrio: ${fmt.format(currentCalc.ventaNecesaria)}`);
+  if(currentCalc.unidadesNecesarias){
+    p(`Unidades adicionales necesarias para el punto de equilibrio: ${fmtNum.format(currentCalc.unidadesNecesarias)} unidades (precio unitario de referencia: ${fmt.format(currentCalc.precioUnitario)}).`);
+  }
+  if(currentCalc.ventaOrganica > 0){
+    p(`Venta total objetivo en el punto durante el impulso (orgánica + adicional): ${fmt.format(currentCalc.ventaTotalObjetivo)}.`);
+  }
+  rule();
+
+  h('4. Vigencia');
+  p(currentCalc.fechaInicio
+    ? `El impulso se ejecutará el ${formatDateEs(currentCalc.fechaInicio)}, o en las fechas que las partes acuerden por escrito.`
+    : 'Las fechas de ejecución del impulso serán acordadas por las partes por escrito antes de su inicio.');
+  rule();
+
+  h('5. Compromisos de las partes');
+  p('ALARA se compromete a suministrar el producto, el material de impulso y la información necesaria para la correcta ejecución de la actividad.');
+  p('EL IMPULSADOR se compromete a ejecutar el impulso en las condiciones acordadas, procurando alcanzar la meta comercial adicional establecida en este documento.');
+  rule();
+
+  p('Este documento resume los términos comerciales del impulso y sirve como guía de trabajo entre las partes. No reemplaza un contrato legal formal cuando la operación lo requiera.', 9.5);
+  space(28);
+
+  rule();
+  const colWidth = pageWidth/2 - 10;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(60,65,55);
+  doc.text('_____________________________', marginX, y);
+  doc.text('_____________________________', marginX + colWidth + 20, y);
+  y += 16;
+  doc.setFont('helvetica','bold');
+  doc.text('Por ALARA', marginX, y);
+  doc.text('Por EL IMPULSADOR', marginX + colWidth + 20, y);
+  y += 14;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  doc.text('Laura Agudelo Gómez', marginX, y);
+  doc.text(currentCalc.impulsador, marginX + colWidth + 20, y);
+
+  const filename = `Acuerdo-Impulso-${currentCalc.cliente.replace(/\s+/g,'-')}.pdf`;
+  doc.save(filename);
+}
+
+refreshClientList();
+renderHistory();
+</script>
+</body>
+</html>
